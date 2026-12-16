@@ -1,0 +1,10 @@
+{
+  "task_id": "example/is_sorted",
+  "entry_point": "is_sorted",
+  "prompt": "Implement is_sorted(xs). Return True for non-decreasing integer lists, including empty lists. Adjacent values may be equal.",
+  "public_cases": [
+    {"args": [[1, 2, 3]], "expected": true},
+    {"args": [[3, 1]], "expected": false},
+    {"args": [[1, 1, 2]], "expected": true}
+  ]
+}
