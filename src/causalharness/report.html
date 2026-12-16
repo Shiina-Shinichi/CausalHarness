@@ -117,7 +117,7 @@ const filters={
   '全部':()=>true,
   '触发修改':t=>t.arms.repair.calls===2,
   '结果分歧':t=>new Set(arms.map(k=>t.arms[k].status==='passed')).size>1,
-  '公开用例漏检':t=>arms.some(k=>t.arms[k].public==='passed'&&t.arms[k].status!=='passed')
+  '公开用例漏检':t=>arms.some(k=>t.arms[k].public==='passed'&&!['passed','sandbox_error','unavailable'].includes(t.arms[k].status))
 };
 const label=a=>a.status==='passed'?['通过','ok']:['unavailable','sandbox_error'].includes(a.status)?['缺失','unknown']:['未过','fail'];
 let filter='全部',current=tasks.find(filters['触发修改'])||tasks[0],arm='repair',view='diff';
@@ -131,9 +131,9 @@ if(s.complete){
     byId('summary').append(card);
   }
   const r=s.repair_vs_retry,card=el('article','');
-  card.append(el('h2','Repair 相对 Retry'),el('strong',(r.delta_pp>0?'+':'')+r.delta_pp+' pp'),el('p','多过 '+r.wins.length+' 题，少过 '+r.losses.length+' 题，持平 '+r.ties+' 题'));
+  card.append(el('h2','Repair 相对 Retry'),el('strong',(r.delta_pp>0?'+':'')+r.delta_pp+' pp'),el('p','胜 '+r.wins.length+' · 负 '+r.losses.length+' · 平 '+r.ties'));
   byId('summary').append(card);
-  byId('insight').textContent=s.revised_tasks+' 道题触发修改。Repair 修好 '+s.arms.repair.transitions.fail_to_pass+' 道，改错 '+s.arms.repair.transitions.pass_to_fail+' 道。另有 '+s.arms.repair.public_only.length+' 道通过公开测试，却没有通过独立评分。';
+  byId('insight').textContent=s.revised_tasks+' 道题触发修改。Repair 修好 '+s.arms.repair.transitions.fail_to_pass+' 道，改错 '+s.arms.repair.transitions.pass_to_fail+' 道。公开测试漏检 '+s.arms.repair.public_only.length+' 道。';
 }else{byId('insight').textContent='本次评测未完成。请先补跑缺失的记录。'}
 function detail(){
   const t=current;byId('detail').hidden=!t;if(!t)return;
