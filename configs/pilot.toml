@@ -1,0 +1,11 @@
+# Hand-selected split. Public developer cases live in public.json.
+split = "pilot"
+ids = [64, 65, 67, 68, 69, 74, 76, 80, 87, 89, 91, 93, 99, 101, 108, 109, 111, 115, 118, 119, 124, 125, 126, 128, 132, 135, 140, 141, 145, 158]
+model_revision = "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit@019cc73c45c770444708a6dd8690c66243cc5c80"
+
+[settings]
+model = "default_model"
+temperature = 0.0
+max_tokens = 512
+seed = 42
+timeout_s = 120

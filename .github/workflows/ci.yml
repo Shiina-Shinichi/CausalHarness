@@ -26,7 +26,7 @@ jobs:
       - run: uv run --locked ruff format --check .
       - name: Download pinned guest and test real sandbox
         run: |
-          uv run --locked causalharness setup
+          uv run --locked causalharness setup --benchmark
           uv run --locked pytest -q --cov=causalharness --cov-fail-under=80
       - name: Install wheel outside the checkout and run offline
         run: |

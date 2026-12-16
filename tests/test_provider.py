@@ -60,3 +60,28 @@ def test_failure_sanitized(monkeypatch, response):
 def test_protect_key(url):
     with pytest.raises(ValueError, match="API keys|base URL"):
         Client(Settings(model="test"), url, "secret")
+
+
+def test_cli_repair_round_trip(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from causalharness.assets import PYTHON
+    from causalharness.cli import app
+    from causalharness.demo import DRAFT, FIXED
+
+    if not PYTHON.path.is_file():
+        pytest.skip("causalharness setup required")
+    replies = iter([DRAFT, FIXED])
+
+    @contextmanager
+    def fake(method, url, **kwargs):
+        message = {"content": next(replies)}
+        yield httpx.Response(200, json={"choices": [{"message": message}]})
+
+    monkeypatch.setattr(httpx, "stream", fake)
+    monkeypatch.setenv("CAUSALHARNESS_BASE_URL", "http://localhost:12345/v1")
+    monkeypatch.setenv("CAUSALHARNESS_API_KEY", "test-no-leak")
+    result = CliRunner().invoke(app, ["run", "examples/is_sorted.json", "--out", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert next(tmp_path.rglob("final.py.txt")).read_text() == FIXED
+    assert all("test-no-leak" not in p.read_text() for p in tmp_path.rglob("*") if p.is_file())
