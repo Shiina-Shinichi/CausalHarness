@@ -105,6 +105,9 @@ def run(
     out: Path = Path("runs"),
     max_tokens: int = 512,
     timeout: float = 120,
+    rewrite: Annotated[
+        bool, typer.Option("--rewrite", help="Request a different algorithm on revision.")
+    ] = False,
 ):
     """Solve one JSON task via a compatible model. Only public cases are run."""
     with errors():
@@ -112,7 +115,7 @@ def run(
         settings = Settings(model=model, max_tokens=max_tokens, timeout_s=timeout)
         provider = client(settings)
         with open_sandbox() as runner:
-            agent = Agent(provider, runner)
+            agent = Agent(provider, runner, rewrite=rewrite)
             sub = agent.submit(task, strategy, agent.attempt(task))
         uid = run_id()
         target = out / uid
@@ -125,6 +128,7 @@ def run(
                     "prompt_version": PROMPT_VERSION,
                     "runtime": PYTHON.sha256,
                     "strategy": strategy,
+                    "rewrite": rewrite,
                 },
                 indent=2,
             ),
@@ -151,7 +155,14 @@ def evaluate_command(
         with open_sandbox() as runner:
             root, manifest = initialize(out, identity(plan, items, base_url()), resume)
             typer.echo(f"Run: {root}")
-            results = evaluate(Agent(provider, runner), runner, items, root, manifest, typer.echo)
+            results = evaluate(
+                Agent(provider, runner, rewrite=plan.rewrite),
+                runner,
+                items,
+                root,
+                manifest,
+                typer.echo,
+            )
             summary = write_report(root, results, manifest)
         typer.echo(f"Report: {root / 'REPORT.md'}")
         if not summary["complete"]:

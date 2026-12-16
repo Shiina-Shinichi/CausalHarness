@@ -1,0 +1,253 @@
+{
+  "instruction": "The previous implementation is known to be wrong. Replace its algorithm, not just the formatting. Check which requirement it violates and design a different implementation from the specification. Do not repeat the original function. Return only the replacement Python module.",
+  "model_revision": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit@019cc73c45c770444708a6dd8690c66243cc5c80",
+  "settings": {
+    "model": "default_model",
+    "max_tokens": 512,
+    "temperature": 0.0,
+    "seed": 42,
+    "timeout_s": 120.0
+  },
+  "outcomes": [
+    {
+      "task_id": "HumanEval/67",
+      "strategy": "retry",
+      "draft_sha256": "62718804d1df23e87323814dfb68da22d5a9c5753403ebd1b8d9c2fcb599a4f0",
+      "submitted": "def fruit_distribution(s, n):\n    parts = s.split()\n    apples = int(parts[0])\n    oranges = int(parts[3])\n    return n - apples - oranges\n",
+      "changed": true,
+      "stop": "passed",
+      "public": "passed",
+      "revision_tokens": 407,
+      "grade": {
+        "status": "passed",
+        "passed": 339,
+        "total": 339
+      }
+    },
+    {
+      "task_id": "HumanEval/67",
+      "strategy": "repair",
+      "draft_sha256": "62718804d1df23e87323814dfb68da22d5a9c5753403ebd1b8d9c2fcb599a4f0",
+      "submitted": "def fruit_distribution(s, n):\n    parts = s.split()\n    apples = int(parts[0])\n    oranges = int(parts[3])\n    return n - apples - oranges\n",
+      "changed": true,
+      "stop": "passed",
+      "public": "passed",
+      "revision_tokens": 441,
+      "grade": {
+        "status": "passed",
+        "passed": 339,
+        "total": 339
+      }
+    },
+    {
+      "task_id": "HumanEval/91",
+      "strategy": "retry",
+      "draft_sha256": "02d5abe216a862a3cb86b7c82940085deebeb2c59bc5f6dffba4bd57f1c7bd8d",
+      "submitted": "def is_bored(S):\n    import re\n    sentences = re.split(r'[.?!]\\s*', S)\n    count = 0\n    for sentence in sentences:\n        words = sentence.split()\n        if len(words) > 0 and words[0].lower() == 'i':\n            count += 1\n    return count\n",
+      "changed": true,
+      "stop": "passed",
+      "public": "passed",
+      "revision_tokens": 360,
+      "grade": {
+        "status": "assertion_failed",
+        "passed": 985,
+        "total": 1000
+      }
+    },
+    {
+      "task_id": "HumanEval/91",
+      "strategy": "repair",
+      "draft_sha256": "02d5abe216a862a3cb86b7c82940085deebeb2c59bc5f6dffba4bd57f1c7bd8d",
+      "submitted": "def is_bored(S):\n    import re\n    sentences = re.split(r'[.?!]\\s*', S)\n    count = 0\n    for sentence in sentences:\n        words = sentence.split()\n        if len(words) > 0 and words[0].lower() == 'i':\n            count += 1\n    return count\n",
+      "changed": true,
+      "stop": "passed",
+      "public": "passed",
+      "revision_tokens": 386,
+      "grade": {
+        "status": "assertion_failed",
+        "passed": 985,
+        "total": 1000
+      }
+    },
+    {
+      "task_id": "HumanEval/108",
+      "strategy": "retry",
+      "draft_sha256": "6cf9f7dc3bd9095d0e607acdbd5016e2b0068e8d76b4cbad5e179c90285be04f",
+      "submitted": "def count_nums(arr):\n    return sum(1 for num in arr if sum(int(d) for d in str(num).lstrip('-')) > 0)\n",
+      "changed": true,
+      "stop": "assertion_failed",
+      "public": "assertion_failed",
+      "revision_tokens": 314,
+      "grade": {
+        "status": "assertion_failed",
+        "passed": 289,
+        "total": 1000
+      }
+    },
+    {
+      "task_id": "HumanEval/108",
+      "strategy": "repair",
+      "draft_sha256": "6cf9f7dc3bd9095d0e607acdbd5016e2b0068e8d76b4cbad5e179c90285be04f",
+      "submitted": "def count_nums(arr):\n    return sum(1 for num in arr if sum(int(d) for d in str(num).lstrip('-')) > 0)\n",
+      "changed": true,
+      "stop": "assertion_failed",
+      "public": "assertion_failed",
+      "revision_tokens": 347,
+      "grade": {
+        "status": "assertion_failed",
+        "passed": 289,
+        "total": 1000
+      }
+    },
+    {
+      "task_id": "HumanEval/115",
+      "strategy": "retry",
+      "draft_sha256": "cf08536f8a75230d87524cb6c2b5811be520e9a2593d4c93642c47d714c12567",
+      "submitted": "import math\n\ndef max_fill(grid, capacity):\n    return sum(math.ceil(sum(row) / capacity) for row in grid)\n",
+      "changed": true,
+      "stop": "passed",
+      "public": "passed",
+      "revision_tokens": 500,
+      "grade": {
+        "status": "passed",
+        "passed": 801,
+        "total": 801
+      }
+    },
+    {
+      "task_id": "HumanEval/115",
+      "strategy": "repair",
+      "draft_sha256": "cf08536f8a75230d87524cb6c2b5811be520e9a2593d4c93642c47d714c12567",
+      "submitted": "import math\n\ndef max_fill(grid, capacity):\n    return sum(math.ceil(sum(row) / capacity) for row in grid)\n",
+      "changed": true,
+      "stop": "passed",
+      "public": "passed",
+      "revision_tokens": 536,
+      "grade": {
+        "status": "passed",
+        "passed": 801,
+        "total": 801
+      }
+    },
+    {
+      "task_id": "HumanEval/132",
+      "strategy": "retry",
+      "draft_sha256": "51cacd71335d2ad8d0e08d511a96ca07f7df3f1442f95bc7aec67fc0af9ad8e1",
+      "submitted": "def is_nested(string):\n    stack = []\n    for char in string:\n        if char == '[':\n            stack.append(char)\n        elif char == ']' and stack:\n            stack.pop()\n    return len(stack) > 1\n",
+      "changed": true,
+      "stop": "assertion_failed",
+      "public": "assertion_failed",
+      "revision_tokens": 363,
+      "grade": {
+        "status": "assertion_failed",
+        "passed": 720,
+        "total": 995
+      }
+    },
+    {
+      "task_id": "HumanEval/132",
+      "strategy": "repair",
+      "draft_sha256": "51cacd71335d2ad8d0e08d511a96ca07f7df3f1442f95bc7aec67fc0af9ad8e1",
+      "submitted": "def is_nested(string):\n    stack = []\n    for char in string:\n        if char == '[':\n            stack.append(char)\n        elif char == ']' and stack:\n            stack.pop()\n    return len(stack) > 1\n",
+      "changed": true,
+      "stop": "assertion_failed",
+      "public": "assertion_failed",
+      "revision_tokens": 381,
+      "grade": {
+        "status": "assertion_failed",
+        "passed": 720,
+        "total": 995
+      }
+    },
+    {
+      "task_id": "HumanEval/135",
+      "strategy": "retry",
+      "draft_sha256": "f738773eb00a342147b1ba4bb24e09da7135f06aa9a17028dc00cf95e1e2779c",
+      "submitted": "def can_arrange(arr):\n    for i in range(len(arr) - 1, 0, -1):\n        if arr[i] < arr[i - 1]:\n            return i\n    return -1\n",
+      "changed": true,
+      "stop": "passed",
+      "public": "passed",
+      "revision_tokens": 314,
+      "grade": {
+        "status": "passed",
+        "passed": 969,
+        "total": 969
+      }
+    },
+    {
+      "task_id": "HumanEval/135",
+      "strategy": "repair",
+      "draft_sha256": "f738773eb00a342147b1ba4bb24e09da7135f06aa9a17028dc00cf95e1e2779c",
+      "submitted": "def can_arrange(arr):\n    for i in range(len(arr) - 1, 0, -1):\n        if arr[i] < arr[i - 1]:\n            return i\n    return -1\n",
+      "changed": true,
+      "stop": "passed",
+      "public": "passed",
+      "revision_tokens": 338,
+      "grade": {
+        "status": "passed",
+        "passed": 969,
+        "total": 969
+      }
+    },
+    {
+      "task_id": "HumanEval/141",
+      "strategy": "retry",
+      "draft_sha256": "57b489678ec4580fb27b3383aa8e0aef52d89631a300343e553708469c543fd1",
+      "submitted": "import re\n\ndef file_name_check(file_name):\n    # Split the file name into name and extension\n    parts = file_name.split('.')\n    if len(parts) != 2:\n        return 'No'  # Invalid if there is not exactly one dot\n\n    name, extension = parts\n\n    # Check if the name starts with a letter\n    if not name or not name[0].isalpha():\n        return 'No'\n\n    # Check if there are more than three digits in the name\n    if len([char for char in name if char.isdigit()]) > 3:\n        return 'No'\n\n    # Check if the extension is valid\n    if extension not in ['txt', 'exe', 'dll']:\n        return 'No'\n\n    return 'Yes'\n",
+      "changed": true,
+      "stop": "passed",
+      "public": "passed",
+      "revision_tokens": 560,
+      "grade": {
+        "status": "passed",
+        "passed": 1000,
+        "total": 1000
+      }
+    },
+    {
+      "task_id": "HumanEval/141",
+      "strategy": "repair",
+      "draft_sha256": "57b489678ec4580fb27b3383aa8e0aef52d89631a300343e553708469c543fd1",
+      "submitted": "import re\n\ndef file_name_check(file_name):\n    pattern = r'^[a-zA-Z][a-zA-Z0-9]{0,}(\\d{0,3})\\.(txt|exe|dll)$'\n    if re.match(pattern, file_name):\n        name, ext = file_name.rsplit('.', 1)\n        if len(name) > 0 and ext in ['txt', 'exe', 'dll']:\n            return 'Yes'\n    return 'No'\n",
+      "changed": true,
+      "stop": "assertion_failed",
+      "public": "assertion_failed",
+      "revision_tokens": 522,
+      "grade": {
+        "status": "assertion_failed",
+        "passed": 986,
+        "total": 1000
+      }
+    },
+    {
+      "task_id": "HumanEval/145",
+      "strategy": "retry",
+      "draft_sha256": "de5ee95ad7f10c1aa57062d1ad0b1e8209b3b6467c38bc89bb12aacc820fe632",
+      "submitted": "def order_by_points(nums):\n    return sorted(nums, key=lambda x: (sum(int(digit) for digit in str(abs(x))), nums.index(x)))\n",
+      "changed": false,
+      "stop": "assertion_failed",
+      "public": "assertion_failed",
+      "revision_tokens": 309,
+      "grade": {
+        "status": "assertion_failed",
+        "passed": 40,
+        "total": 1000
+      }
+    },
+    {
+      "task_id": "HumanEval/145",
+      "strategy": "repair",
+      "draft_sha256": "de5ee95ad7f10c1aa57062d1ad0b1e8209b3b6467c38bc89bb12aacc820fe632",
+      "submitted": "def order_by_points(nums):\n    return sorted(nums, key=lambda x: (sum(int(digit) for digit in str(abs(x))), nums.index(x)))\n",
+      "changed": false,
+      "stop": "assertion_failed",
+      "public": "assertion_failed",
+      "revision_tokens": 365,
+      "grade": {
+        "status": "assertion_failed",
+        "passed": 40,
+        "total": 1000
+      }
+    }
+  ]
+}

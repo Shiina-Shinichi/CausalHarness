@@ -26,6 +26,7 @@ class Plan(Record):
     ids: list[int] = Field(min_length=1)
     model_revision: str = Field(min_length=1, max_length=200)
     settings: Settings
+    rewrite: bool = False
 
     @field_validator("ids")
     @classmethod
