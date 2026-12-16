@@ -14,8 +14,11 @@ from pydantic import ValidationError
 
 from .agent import PROMPT_VERSION, Agent
 from .assets import PYTHON
+from .benchmark import DATASET, Plan, load_items
 from .demo import replay
+from .experiment import evaluate, identity, initialize
 from .provider import Client
+from .report import write_report
 from .sandbox import open_sandbox
 from .schemas import Settings, Strategy, Submission, Task
 from .trace import atomic, diff, run_id, save_submission
@@ -80,14 +83,18 @@ def demo(out: Annotated[Path | None, typer.Option(help="Optional replay director
     show(task, sub, "fixture")
     if out is not None:
         with errors():
-            save_submission(out / run_id(), sub, task.task_id, "demo", "fixture")
+            uid = run_id()
+            save_submission(out / uid, sub, task.task_id, uid, "fixture")
+            typer.echo(f"Artifacts: {out / uid}")
 
 
 @app.command()
-def setup():
+def setup(benchmark: bool = False):
     """Download and verify the pinned CPython WASI runtime."""
     with errors():
         typer.echo(f"Verified {PYTHON.install().name}")
+        if benchmark:
+            typer.echo(f"Verified {DATASET.install().name}")
 
 
 @app.command()
@@ -128,3 +135,30 @@ def run(
             raise typer.Exit(2)
         if sub.stop != "passed":
             raise typer.Exit(1)
+
+
+@app.command("eval")
+def evaluate_command(
+    config: Annotated[Path, typer.Option(help="TOML next to public.json")],
+    out: Path = Path("runs"),
+    resume: Annotated[Path | None, typer.Option(help="Existing run directory")] = None,
+):
+    """Freeze three strategies per task, then grade them on separate inputs."""
+    with errors():
+        plan = Plan.load(config)
+        items = load_items(plan, config.with_name("public.json"))
+        provider = client(plan.settings)
+        with open_sandbox() as runner:
+            root, manifest = initialize(out, identity(plan, items, base_url()), resume)
+            typer.echo(f"Run: {root}")
+            results = evaluate(Agent(provider, runner), runner, items, root, manifest, typer.echo)
+            summary = write_report(root, results, manifest)
+        typer.echo(f"Report: {root / 'REPORT.md'}")
+        if not summary["complete"]:
+            typer.echo(
+                "Incomplete run. Correct the infrastructure failure, then use --resume.", err=True
+            )
+            raise typer.Exit(2)
+        for key, arm in summary["arms"].items():
+            typer.echo(f"  {key:<8} {arm['passed']}/{summary['tasks']}")
+        typer.echo(f"repair vs retry: {summary['repair_vs_retry']['delta_pp']:+.2f} pp")
