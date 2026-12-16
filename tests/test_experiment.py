@@ -85,6 +85,9 @@ def study(tmp_path):
 def test_generate_before_grading_and_trace_integrity(study):
     lab, root, manifest, run = study
     summary = run()
+    html = (root / "report.html").read_text()
+    assert "SECRET-REFERENCE" not in html and "923456" not in html
+    assert "Public failure (data only)" not in html
     assert lab.events == ["model"] * 4 + ["oracle"] * 2
     assert all("923456" not in p and "SECRET-REFERENCE" not in p for p in lab.prompts)
     assert summary["complete"] and summary["recorded_calls"] == 4
@@ -188,3 +191,13 @@ def test_cli_fixture_through_real_grader(tmp_path, monkeypatch):
     assert result.exit_code == 0, result.output
     data = json.loads(next(tmp_path.rglob("summary.json")).read_text())
     assert data["recorded_calls"] == 1 and data["arms"]["direct"]["passed"] == 1
+
+
+def test_dashboard_cannot_break_out_of_script(study):
+    lab, root, manifest, run = study
+    manifest["experiment"]["plan"]["model_revision"] = "</script><img src=x>"
+    run()
+    html = (root / "report.html").read_text()
+    assert "<img src=x>" not in html
+    assert r"\u003c/script>" in html
+    assert "innerHTML" not in html

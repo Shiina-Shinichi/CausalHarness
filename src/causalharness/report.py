@@ -8,6 +8,7 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
+from .dashboard import dashboard
 from .experiment import INFRA, Result
 from .schemas import Strategy
 from .trace import atomic, digest
@@ -182,4 +183,5 @@ def write_report(root: Path, results: list[Result], manifest: dict) -> dict:
     atomic(root / "results.csv", csv_text(rows))
     atomic(root / "summary.json", json.dumps(summary, indent=2) + "\n")
     atomic(root / "REPORT.md", markdown(summary))
+    atomic(root / "report.html", dashboard(summary, results, manifest))
     return summary

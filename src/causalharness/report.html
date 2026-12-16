@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CausalHarness · 逐题对照</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182b39;--dim:#526577;--line:#d8e1e6;--blue:#2058bc;--success:#006852;--mint:#d7f3e7;--loss:#a84127;--paper:#f6f8fa;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+body{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",system-ui,sans-serif;color:var(--ink);background:var(--paper);margin:0}
+main,header div{max-width:1280px;margin:auto;padding:0 36px}
+header{background:#112936;color:white}
+header div,.flex,nav{display:flex;align-items:center;gap:14px}
+header div{min-height:60px}
+header svg{width:32px}
+header b{font-size:19px;letter-spacing:-.55px}
+header span{font:12px var(--mono);letter-spacing:1px;margin-left:auto;color:#a6ded4}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:26px 0 20px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px;line-height:1.35}
+h2{font-size:18px}
+p,small{color:var(--dim)}
+.intro p{margin-top:5px;overflow-wrap:anywhere}
+#summary{display:grid;grid-template-columns:repeat(3,1fr) 1.24fr;gap:12px}
+article,.panel{border:1px solid var(--line);border-radius:12px;background:white;min-width:0}
+article{padding:16px 18px}
+article strong{display:block;font:600 28px/1.5 var(--mono);letter-spacing:-1px}
+article:last-child{background:#e6efff;color:#1c4682;border-color:#c2d6f6}
+article h2{font-size:14px;letter-spacing:.2px}
+article p{font-size:13px}
+progress{appearance:none;display:block;width:100%;height:5px;background:#e4eaf0;border:0;border-radius:5px;overflow:hidden;margin-top:10px}
+progress::-webkit-progress-bar{background:#e4eaf0}
+progress::-webkit-progress-value{background:#248977}
+progress::-moz-progress-bar{background:#248977}
+#insight{padding:13px 0 20px;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(340px, .92fr) minmax(400px,1.18fr);gap:18px;align-items:start}
+.panel{overflow:hidden}
+.pad{padding:18px}
+.space{justify-content:space-between}
+nav{gap:6px;margin-top:14px;flex-wrap:wrap}
+button,input{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13px}
+input{width:100%;margin-top:12px}
+button{cursor:pointer}
+button:hover{background:#edf3ff}
+button[aria-pressed=true]{background:#173f6c;color:white;border-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.labels,.task{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,49px);align-items:center;gap:4px;padding:9px 15px;width:100%;text-align:left}
+.labels{font:11px var(--mono);color:var(--dim);background:#f4f7f9;border-block:1px solid var(--line)}
+.labels span:not(:first-child),.task i{text-align:center}
+.task{border:0;border-bottom:1px solid #edf1f5;border-radius:0;font:13px var(--mono);min-height:44px;position:relative}
+.task span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task i{font:600 12px var(--mono);border-radius:5px;padding:4px 0}
+.task[aria-pressed=true]{background:#edf3ff;color:var(--blue);box-shadow:inset 3px 0 var(--blue)}
+.ok{color:var(--success);background:var(--mint)}
+.fail{color:var(--loss);background:#ffede6}
+.unknown{background:#eff1f4;color:var(--dim)}
+#list{max-height:462px;overflow:auto}
+#title{overflow-wrap:anywhere;font:600 19px var(--mono);margin:6px 0}
+#detail{min-width:0}
+#grade{font-weight:600;padding:12px;border-radius:8px;margin:16px 0 8px}
+#feedback{font:13px/1.5 var(--mono);color:#713f22;overflow-wrap:anywhere}
+#stats{font:13px/1.6 var(--mono);margin-bottom:10px}
+pre{padding:18px;background:#142b39;color:#f0f8fa;border-radius:9px;overflow:auto;font:13px/1.7 var(--mono);tab-size:4;max-height:340px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre span{display:block}
+.plus{color:#87edc8;background:#16443d}
+.minus{color:#ffc2af;background:#4a3332}
+footer{font-size:13px;color:var(--dim);margin:18px 0 30px}
+[hidden]{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr}#summary{grid-template-columns:1fr 1fr}#list{max-height:245px}main,header div{padding:0 16px}}
+@media(max-width:480px){header span{font-size:10px;letter-spacing:0}article{padding:11px}article strong{font-size:22px}article p{font-size:11px}.pad{padding:14px}.labels,.task{grid-template-columns:minmax(0,1fr) repeat(3,44px);padding-inline:10px}.task{font-size:12px}.intro{margin:18px 0 12px}button{padding:6px 8px}}
+</style>
+</head>
+<body>
+<header><div>
+<svg viewBox="0 0 36 36" fill="none" stroke="#77e2bf" stroke-width="3" aria-hidden="true"><path d="M4 18h6c6 0 6-11 12-11h9M10 18h21M10 18c6 0 6 11 12 11h9"/><circle cx="5" cy="18" r="2"/></svg>
+<b>CausalHarness</b><span>HUMANEVAL+ / SUBSET</span>
+</div></header>
+<main>
+<section class="intro"><div><h1>测试反馈能让模型多修好几道题？</h1><p id="model"></p></div><small id="count"></small></section>
+<section id="summary" aria-label="汇总"></section>
+<p id="insight"></p>
+<div class="layout">
+<section class="panel">
+<div class="pad">
+<div class="flex space"><h2>逐题结果</h2><small id="shown" aria-live="polite"></small></div>
+<nav id="filters" aria-label="筛选题目"></nav>
+<input id="query" type="search" placeholder="搜索函数名或题号" aria-label="搜索函数名或题号">
+</div>
+<div class="labels"><span>题号 / 函数名</span><span>Direct</span><span>Retry</span><span>Repair</span></div>
+<div id="list"></div>
+</section>
+<section id="detail" class="panel pad">
+<small id="id"></small>
+<h2 id="title"></h2>
+<nav id="arms" aria-label="切换策略"></nav>
+<div id="grade" aria-live="polite"></div>
+<p id="stats"></p>
+<p id="feedback"></p>
+<nav id="views" aria-label="代码视图"></nav>
+<pre id="code"></pre>
+<p id="note"></p>
+</section>
+</div>
+<footer>每题只生成一次初稿。Retry 收到失败通知，Repair 额外收到具体的公开测试反馈。仅用去重后的新增输入独立评分，整题全部通过才计分。耗时含公开测试，不含独立评分。此报告只代表所选子集。</footer>
+</main>
+<script type="application/json" id="data"><!--RESULTS--></script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const {tasks,summary:s,model}=JSON.parse(byId('data').textContent);
+function el(tag,text,css){const node=document.createElement(tag);node.textContent=text;if(css)node.className=css;return node}
+function button(name,active,action){const b=el('button',name);b.setAttribute('aria-pressed',String(active));b.onclick=action;return b}
+const arms=['direct','retry','repair'];
+const names={direct:'Direct',retry:'Retry',repair:'Repair'};
+const filters={
+  '全部':()=>true,
+  '触发修改':t=>t.arms.repair.calls===2,
+  '结果分歧':t=>new Set(arms.map(k=>t.arms[k].status==='passed')).size>1,
+  '公开用例漏检':t=>arms.some(k=>t.arms[k].public==='passed'&&t.arms[k].status!=='passed')
+};
+const label=a=>a.status==='passed'?['通过','ok']:['unavailable','sandbox_error'].includes(a.status)?['缺失','unknown']:['未过','fail'];
+let filter='全部',current=tasks.find(filters['触发修改'])||tasks[0],arm='repair',view='diff';
+byId('model').textContent=model.split('@')[0];
+byId('count').textContent=s.tasks+' 道题 · '+s.recorded_calls+' 次调用 · '+(s.recorded_tokens??'—')+' tokens';
+if(s.complete){
+  for(const key of arms){
+    const a=s.arms[key],card=el('article',''),bar=el('progress','');
+    bar.max=s.tasks;bar.value=a.passed;bar.setAttribute('aria-label',names[key]+' 通过题数');
+    card.append(el('h2',names[key]),el('strong',a.passed+' / '+s.tasks),el('p',a.pass_pct+'% · '+(a.mean_tokens??'—')+' tokens/题'),bar);
+    byId('summary').append(card);
+  }
+  const r=s.repair_vs_retry,card=el('article','');
+  card.append(el('h2','Repair 相对 Retry'),el('strong',(r.delta_pp>0?'+':'')+r.delta_pp+' pp'),el('p','多过 '+r.wins.length+' 题，少过 '+r.losses.length+' 题，持平 '+r.ties+' 题'));
+  byId('summary').append(card);
+  byId('insight').textContent=s.revised_tasks+' 道题触发修改。Repair 修好 '+s.arms.repair.transitions.fail_to_pass+' 道，改错 '+s.arms.repair.transitions.pass_to_fail+' 道。另有 '+s.arms.repair.public_only.length+' 道通过公开测试，却没有通过独立评分。';
+}else{byId('insight').textContent='本次评测未完成。请先补跑缺失的记录。'}
+function detail(){
+  const t=current;byId('detail').hidden=!t;if(!t)return;
+  const a=t.arms[arm], [status,css]=label(a);
+  byId('id').textContent=t.id;byId('title').textContent=t.entry;
+  byId('arms').replaceChildren(...arms.map(k=>button(names[k],arm===k,()=>{arm=k;view='diff';detail()})));
+  byId('grade').className=css;
+  byId('grade').textContent='独立评分'+status+'  ·  '+a.passed+' / '+a.total+' 个用例';
+  byId('stats').textContent=a.calls+' 次调用 · '+(a.tokens??'—')+' tokens · '+a.ms+' ms';
+  byId('feedback').textContent=t.arms.direct.feedback?'初稿反馈  '+t.arms.direct.feedback:'初稿  '+t.arms.direct.public;
+  const mode=a.diff?view:'code';
+  byId('views').replaceChildren(...(a.diff?['diff','code']:['code']).map(k=>button(k==='diff'?'修改对比':'提交代码',mode===k,()=>{view=k;detail()})));
+  const lines=(a[mode]||'没有有效提交').trimEnd().split('\n');
+  byId('code').replaceChildren(...lines.map(l=>el('span',l||' ',mode==='diff'?(l.startsWith('+')?'plus':l.startsWith('-')?'minus':''):'')));
+  byId('note').textContent='公开测试 · '+a.public+'　停止原因 · '+a.stop+(a.calls===1&&arm!=='direct'?'　沿用初稿':'');
+}
+function render(){
+  byId('filters').replaceChildren(...Object.keys(filters).map(k=>button(k,k===filter,()=>{filter=k;render()})));
+  const q=byId('query').value.trim().toLowerCase();
+  const shown=tasks.filter(t=>filters[filter](t)&&(t.id+' '+t.entry).toLowerCase().includes(q));
+  if(!shown.includes(current))current=shown[0];
+  byId('shown').textContent=shown.length+' / '+s.tasks;
+  const buttons=shown.map(t=>{
+    const b=button('',current===t,()=>{
+      current=t;view='diff';
+      for(const item of byId('list').children)item.setAttribute('aria-pressed',String(item===b));
+      detail();
+    });
+    b.className='task';b.title=t.entry;b.append(el('span',t.id.split('/').pop()+'  '+t.entry));
+    for(const key of arms){const [name,css]=label(t.arms[key]);b.append(el('i',name,css))}
+    return b;
+  });
+  byId('list').replaceChildren(...(buttons.length?buttons:[el('p','没有匹配的题目','pad')]));
+  detail();
+}
+byId('query').oninput=render;render();
+</script>
+</body></html>
