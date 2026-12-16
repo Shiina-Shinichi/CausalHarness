@@ -1,0 +1,28 @@
+# Python packages, build products and test tools
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv*/
+.uv-cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+# Local providers, benchmark caches and raw generations
+.env
+.env.*
+!.env.example
+.local/
+runs/
+*.log
+*.gguf
+*.safetensors
+*.pem
+*.key
+# Editors and macOS
+.DS_Store
+.idea/
+.vscode/
