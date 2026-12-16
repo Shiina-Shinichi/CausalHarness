@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "causalharness"
+version = "0.1.0"
+description = "Measure the value of test feedback in a bounded Python coding agent."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.28,<1",
+    "pydantic>=2.10,<3",
+    "typer>=0.16,<1",
+    "wasmtime>=51,<52",
+]
+
+[project.urls]
+Repository = "https://github.com/Shiina-Shinichi/CausalHarness"
+Issues = "https://github.com/Shiina-Shinichi/CausalHarness/issues"
+
+[project.scripts]
+causalharness = "causalharness.cli:app"
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "ruff>=0.11,<1", "pytest-cov>=6,<9"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/causalharness"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "configs", "examples", "tests", "scripts", "README.md", "pyproject.toml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
