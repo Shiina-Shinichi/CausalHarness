@@ -173,3 +173,11 @@ def evaluate_command(
         for key, arm in summary["arms"].items():
             typer.echo(f"  {key:<8} {arm['passed']}/{summary['tasks']}")
         typer.echo(f"repair vs retry: {summary['repair_vs_retry']['delta_pp']:+.2f} pp")
+
+
+@app.command()
+def mcp():
+    """Start the WASI Python verification MCP server over stdio."""
+    from .mcp_server import serve
+
+    serve()
