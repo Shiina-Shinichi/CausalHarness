@@ -1,88 +1,90 @@
 # CausalHarness
 
-一个用测试反馈修复 Python 函数的 Coding Agent。**第一次写错后，把失败用例交给模型，能比让它再写一次多解决多少题？代价是多少？**
+[![CI](https://github.com/Shiina-Shinichi/CausalHarness/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shiina-Shinichi/CausalHarness/actions/workflows/ci.yml)
+[English](README.en.md) · [实验报告](reports/pilot/REPORT.md) · [复现方法](docs/REPRODUCE.md) · [架构与验收](PROJECT_BLUEPRINT.md)
 
-> 当前可运行离线演示和单题修复。批量对照实验和真实模型结果正在准备中。查看 [开发计划与验收标准](./PROJECT_BLUEPRINT.md)。
+**一个用公开测试修复 Python 函数、并能逐题比较修复效果的 Coding Agent。** 首次生成失败时，给模型具体错误详情，能比只告诉它“没通过”多解决多少题？
+
+从同一份初稿出发，CausalHarness 比较直接提交、普通重试和带反馈修复。你可以看到模型改了哪行、有没有通过独立用例，以及为此多花了多少 token。
+
+![离线固定回放。初稿遗漏相等元素，把严格小于改成小于等于后，公开用例从 2/3 变为 3/3。](docs/demo.gif)
+
+上图使用固定响应和测试记录。真实模型结果见下表。
+
+## 首轮实测
+
+Qwen2.5-Coder-7B-Instruct 4-bit · 30 道固定的 HumanEval+ 子集任务 · 26,722 个独立评分输入
+
+| 策略 | 公开测试失败后 | 解决题数 | 平均 token/题 | P95 耗时 |
+| --- | --- | ---: | ---: | ---: |
+| Direct | 提交原稿 | 18/30 | 307.70 | 8.38 s |
+| Retry | 只告知失败，允许修改一次 | 18/30 | 395.80 | 10.32 s |
+| Repair | 再提供失败输入、期望与实际值或异常名 | 18/30 | 403.63 | 10.39 s |
+
+**三种策略解出的题完全相同。** 8 道题进入修订，Repair 的 8 份修订代码经提取后都与初稿相同。另有 3 道题通过了公开测试，却没通过独立评分。报告记录了这些失败及成本。样本较小，不能据此断定反馈对其他任务也没有作用。
+
+[下载离线交互报告](https://github.com/Shiina-Shinichi/CausalHarness/releases/download/v0.1.0/report.html) · [逐题数据](reports/pilot/results.csv) · [真实修复案例](docs/CASE_STUDY.md) · [改写提示的后续实验](docs/REWRITE.md) · [留出集交叉对照](docs/VALIDATION.md)
+
+在另外 30 道留出题中，26 道初稿直接通过。其余 4 道里，原提示下两种修订都没有修好题目。明确要求换一种实现后，盲重试修好 2 道，带反馈修好 1 道。样本不足以判断具体错误详情能否稳定提高通过率。
 
 ## 快速体验
 
-使用 Python 3.11 或以上版本。从仓库根目录安装后，演示不需要网络、密钥或模型。
+需要 Python 3.11+。从根目录安装，以下命令适用于 macOS 和 Linux。安装后可离线演示，演示不调用模型，也不执行外部代码。
 
 ```bash
+git clone https://github.com/Shiina-Shinichi/CausalHarness.git
+cd CausalHarness
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
 causalharness demo
 ```
 
-运行真实任务前，请先启动本地 OpenAI 兼容模型服务。默认使用 Ollama 的 `http://127.0.0.1:11434/v1`，可通过 `CAUSALHARNESS_BASE_URL` 修改。首次执行 `setup` 会下载并校验 CPython WASI。
+### 接入真实模型
+
+先启动一个兼容 Chat Completions 的模型服务。默认端点为 `http://127.0.0.1:11434/v1`。下例假定 Ollama 已经加载对应模型。
 
 ```bash
 causalharness setup
 causalharness run examples/is_sorted.json --model qwen2.5-coder:7b --strategy repair
 ```
 
-运行结果保留在 `runs/`，记录可能包含题目和模型输出，请勿直接公开。
+`setup` 下载并校验 CPython WASI。每次公开测试在新的 Wasmtime 实例中运行，只开放只读标准库，设置时间、内存、指令和输出限制。运行时缺失会直接停止。每次运行都将 `trace.jsonl`、`changes.diff` 和 `final.py.txt` 保存在 `runs/` 下。
 
-## 一次修复会发生什么
+### 作为 AI 编辑器安全沙箱插件（MCP）
 
-假设开发者要求实现 `is_sorted(xs)`，判断整数列表是否按非递减顺序排列，允许相邻元素相等。
+执行 `causalharness setup` 后，可将 WASI 沙箱与重复失败检测作为标准 MCP 服务接入编程助手。Antigravity 的插件配置见 [.agents/plugins/causalharness-wasi](.agents/plugins/causalharness-wasi/README.md)；在 Cursor、Claude Code 或全局配置中可添加 `causalharness mcp`（提供 `wasi_verify_python` 与 `wasi_compare_implementations` 两个工具）。
 
-初稿通过了 `[1, 2, 3]` 和 `[3, 1]`，却在重复元素上失败。测试工具把下面这条反馈交给模型。
+运行 `python examples/mcp_demo.py` 可体验一次真实的 MCP 标准输入输出调用。示例先让严格递增判断在重复元素上失败，再拦截重复提交，最后验证修正版并与参考实现对照。示例代码预先写好，无需模型。详见 [工具配置和输出示例](.agents/plugins/causalharness-wasi/README.md)。
 
-```text
-is_sorted([1, 1, 2])
-expected: True
-actual:   False
+### 不需要模型的独立复核
+
+```bash
+causalharness setup --benchmark
+python scripts/verify_report.py --rescore
 ```
 
-模型只需修改比较条件。
+脚本从已发布的报告提取代码，核对 90 条策略记录、代码摘要和统计结果，再执行其中 87 份有效提交。其余三条对应同一份无法解析的初稿。另复核 16 份探索性修订和留出集的 150 条策略记录，后者按题目与代码摘要去重后执行 34 份。
 
-```diff
- def is_sorted(xs):
--    return all(a < b for a, b in zip(xs, xs[1:]))
-+    return all(a <= b for a, b in zip(xs, xs[1:]))
+### 复跑全部对照
+
+按 [复现指南](docs/REPRODUCE.md) 启动 MLX 服务后执行以下命令。使用其他模型时同步修改 TOML 中的模型标识和版本。
+
+```bash
+export CAUSALHARNESS_BASE_URL=http://127.0.0.1:18241/v1
+causalharness eval --config configs/pilot.toml
 ```
 
-Agent 重新运行全部公开用例，保留初稿、失败信息、代码差异和调用开销。最终代码再交给独立评测器。即使公开用例全部通过，也可能有遗漏的边界条件。
+每次评测先生成并冻结所有提交，再独立评分。用浏览器打开运行目录的 `report.html`，筛选修订题或漏检题，逐行查看代码。服务异常时使用 `--resume` 指定原目录。模型、输入或执行逻辑变化时会拒绝复用旧结果。
 
-## 如何判断反馈有没有用
+## 代码导览
 
-三种策略从**同一份初稿**出发。公开测试通过时，三者都直接提交。遇到断言失败或运行异常时，三者的处理方式才有区别。
+- [控制器](src/causalharness/agent.py) 决定何时修订、何时停止。模型只负责生成代码。
+- [WASI 执行器](src/causalharness/sandbox.py) 为每次执行提供独立环境，由宿主比较实际输出和期望值。
+- [批量评测](src/causalharness/experiment.py) 保存原子检查点，隔离公开反馈与独立评分。
+- [配对统计](src/causalharness/report.py) 核对初稿一致性，分别计算单策略成本和整批实际消耗。
+- [MCP 验算服务](src/causalharness/mcp_server.py) 向外部 Agent 暴露隔离沙箱验算、Doctest 解析、差分对拍和 重复失败拦截与 AST 相似性告警。
 
-| 策略 | 公开测试失败后 | 最多调用模型 |
-| --- | --- | ---: |
-| `direct` | 提交初稿，作为基线 | 1 次 |
-| `retry` | 带上题目和初稿，告知未通过，允许修改一次 | 2 次 |
-| `repair` | 在 `retry` 的输入上增加失败用例、期望值和实际值 | 2 次 |
+首版面向本地单函数实验。请勿在宿主机上运行生成代码或直接公开原始日志。远端模型会收到题面、代码和公开反馈。
 
-比较 `repair` 与 `retry`，看具体报错能否帮助模型修复代码。比较 `repair` 与 `direct`，看额外调用换来的通过率变化。报告同时列出每题 token 用量、耗时，以及哪些题改对了、哪些题改错了。
-
-## 运行流程
-
-```mermaid
-flowchart LR
-    A[题目与公开用例] --> B[生成初稿]
-    B --> C[隔离执行公开测试]
-    C -->|通过或停止| D[冻结提交代码]
-    C -->|失败且允许修改| E[按策略构造提示]
-    E --> F[生成一次修改]
-    F --> G[复测公开用例]
-    G --> D
-    D --> H[独立评分]
-    H --> I[逐题对比报告]
-```
-
-评分用例和结果只进入报告。模型在修复时只能看到公开测试的反馈。
-
-## 使用方式
-
-- **离线演示**用固定响应走完一次失败、修复和复测，无需模型密钥。可逐步查看每轮输入、工具返回和代码差异。
-- **本地运行**支持从命令行提交一道 Python 题，调用 Ollama 上的 Qwen2.5-Coder 或其他兼容模型，导出代码和运行记录。
-- **批量评测（计划中）**在固定的 [EvalPlus](https://github.com/evalplus/evalplus) 任务子集上比较三种策略，支持从汇总表追溯到单道题。
-
-首版只处理单函数任务。多文件修改、自动安装依赖以及任意 Shell 命令均不在首版范围内。
-
-## 参与开发
-
-从 [项目蓝图](./PROJECT_BLUEPRINT.md) 中选择一项未完成的任务。提交问题时，请附最小复现输入、预期行为和实际行为。分享运行记录前，请删除密钥、私有代码和本机路径。
+[贡献指南](CONTRIBUTING.md) · [数据来源与第三方声明](docs/ATTRIBUTION.md) · [提交问题](https://github.com/Shiina-Shinichi/CausalHarness/issues)

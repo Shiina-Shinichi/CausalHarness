@@ -28,10 +28,12 @@ jobs:
         run: |
           uv run --locked causalharness setup --benchmark
           uv run --locked pytest -q --cov=causalharness --cov-fail-under=80
+      - run: uv run --locked python scripts/verify_report.py
       - name: Install wheel outside the checkout and run offline
         run: |
           uv build
           uv venv "$RUNNER_TEMP/smoke" --python ${{ matrix.python }}
           uv pip install --python "$RUNNER_TEMP/smoke/bin/python" dist/*.whl
+          "$RUNNER_TEMP/smoke/bin/python" examples/mcp_demo.py
           cd "$RUNNER_TEMP"
           ./smoke/bin/causalharness demo | grep 'stop=passed'
