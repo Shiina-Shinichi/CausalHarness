@@ -51,7 +51,7 @@ def verify(root: Path) -> list[dict]:
     return embedded["tasks"]
 
 
-def rescore(tasks: list[dict]) -> None:
+def rescore(tasks: list[dict], exploration: list[dict]) -> None:
     plan = Plan.load(Path("configs/pilot.toml"))
     items = load_items(plan, Path("configs/public.json"))
     count = 0
@@ -73,7 +73,100 @@ def rescore(tasks: list[dict]) -> None:
                         f"Different outcome for {item.task.task_id}/{key}: {checked.status}"
                     )
                 count += 1
+            for record in exploration:
+                if record["task_id"] != item.task.task_id:
+                    continue
+                check = sandbox.check(record["submitted"], item.task.entry_point, cases)
+                if {"status": check.status, "passed": check.passed, "total": check.total} != record[
+                    "grade"
+                ]:
+                    raise ValueError(f"Exploration grade mismatch on {record['task_id']}")
+    print(f"Re-scored {len(exploration)} exploratory submissions.")
     print(f"Re-scored {count} submissions in fresh WASI instances without a model.")
+
+
+def verify_exploration(tasks: list[dict], path: Path) -> list[dict]:
+    drafts = {
+        t["id"]: digest(t["arms"]["direct"]["code"])
+        for t in tasks
+        if t["arms"]["repair"]["calls"] == 2
+    }
+    rows = json.loads(path.read_bytes())["outcomes"]
+    keys = {(tid, strategy) for tid in drafts for strategy in ("retry", "repair")}
+    if len(rows) != len(keys) or {(r["task_id"], r["strategy"]) for r in rows} != keys:
+        raise ValueError("Invalid exploration pairs")
+    for r in rows:
+        draft = drafts[r["task_id"]]
+        if draft != r["draft_sha256"] or r["changed"] != (digest(r["submitted"]) != draft):
+            raise ValueError("Exploration draft mismatch")
+    print(f"Verified {len(rows)} exploratory revisions.")
+    return rows
+
+
+def verify_validation(root: Path) -> tuple[list[dict], dict[str, str]]:
+    manifest = json.loads((root / "public-manifest.json").read_bytes())
+    tasks = {t["id"]: t for t in manifest["experiment"]["tasks"]}
+    codes = json.loads((root / "submissions.json").read_bytes())
+    for sha, code in codes.items():
+        if digest(code) != sha:
+            raise ValueError(f"Submission hash mismatch: {sha}")
+    with (root / "results.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    if len(rows) != 5 * len(tasks):
+        raise ValueError("Unexpected number of validation rows")
+    plan = Plan.load(Path("configs/validation/plan.toml"))
+    if list(tasks) != [f"HumanEval/{n}" for n in plan.ids] or len(tasks) != len(
+        manifest["experiment"]["tasks"]
+    ):
+        raise ValueError("Validation task list differs from the frozen plan")
+    expected = {("shared", "direct")} | {
+        (c, s) for c in ("original", "rewrite") for s in ("retry", "repair")
+    }
+    if {(r["task_id"], r["condition"], r["strategy"]) for r in rows} != {
+        (tid, c, s) for tid in tasks for c, s in expected
+    }:
+        raise ValueError("Missing, duplicate or unknown validation arm")
+    direct_sha = {}
+    for row in rows:
+        meta = tasks[row["task_id"]]
+        if row["entry"] != meta["entry"] or int(row["cases"]) != meta["independent_cases"]:
+            raise ValueError(f"Metadata mismatch on {row['task_id']}")
+        if row["draft_sha256"] not in codes or row["final_sha256"] not in codes:
+            raise ValueError(f"Missing submission source on {row['task_id']}")
+        if row["condition"] == "shared" and row["strategy"] == "direct":
+            if row["draft_sha256"] != row["final_sha256"]:
+                raise ValueError(f"Direct row mutated draft on {row['task_id']}")
+            direct_sha[row["task_id"]] = row["draft_sha256"]
+    if len(direct_sha) != len(tasks) or any(
+        r["draft_sha256"] != direct_sha[r["task_id"]] for r in rows
+    ):
+        raise ValueError("Shared draft mismatch across validation arms")
+    print(f"Verified {len(tasks)} held-out validation tasks and {len(rows)} crossed rows.")
+    return rows, codes
+
+
+def rescore_validation(rows: list[dict], codes: dict[str, str]) -> None:
+    plan = Plan.load(Path("configs/validation/plan.toml"))
+    items = {
+        item.task.task_id: item for item in load_items(plan, Path("configs/validation/public.json"))
+    }
+    checked_cache: dict[tuple[str, str], tuple[str, int, int]] = {}
+    with open_sandbox() as sandbox:
+        cases_by_task = {tid: reference_cases(sandbox, item) for tid, item in items.items()}
+        for row in rows:
+            tid = row["task_id"]
+            sha = row["final_sha256"]
+            key = (tid, sha)
+            if key not in checked_cache:
+                res = sandbox.check(codes[sha], items[tid].task.entry_point, cases_by_task[tid])
+                checked_cache[key] = (res.status, res.passed, res.total)
+            if checked_cache[key] != (row["grade"], int(row["passed_cases"]), int(row["cases"])):
+                raise ValueError(
+                    f"Different validation outcome for {tid}/{row['condition']}/{row['strategy']}"
+                )
+    print(
+        f"Re-scored {len(checked_cache)} distinct validation submissions in fresh WASI instances."
+    )
 
 
 if __name__ == "__main__":
@@ -83,5 +176,8 @@ if __name__ == "__main__":
     )
     options = parser.parse_args()
     tasks = verify(Path("reports/pilot"))
+    val_rows, val_codes = verify_validation(Path("reports/validation"))
+    exploration = verify_exploration(tasks, Path("reports/exploration/rewrite.json"))
     if options.rescore:
-        rescore(tasks)
+        rescore(tasks, exploration)
+        rescore_validation(val_rows, val_codes)
