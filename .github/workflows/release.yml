@@ -1,0 +1,60 @@
+name: Release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install uv==0.13.16
+      - name: Validate version, run integration tests and build distributions
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(uv version --short)"
+          uv sync --locked
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked causalharness setup --benchmark
+          uv run --locked pytest -q --cov=causalharness --cov-fail-under=80
+          uv run --locked python scripts/verify_report.py --rescore
+          uv build
+          uv venv "$RUNNER_TEMP/smoke" --python 3.13
+          uv pip install --python "$RUNNER_TEMP/smoke/bin/python" dist/*.whl
+          "$RUNNER_TEMP/smoke/bin/python" examples/mcp_demo.py
+          cp reports/pilot/report.html reports/pilot/results.csv docs/walkthrough.mp4 dist/
+          (cd dist && sha256sum *.whl *.tar.gz report.html results.csv walkthrough.mp4 > SHA256SUMS)
+          cp docs/RELEASE.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-build
+      - name: Publish artifacts for the existing Git tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "CausalHarness $GITHUB_REF_NAME" --notes-file RELEASE.md \
+            *.whl *.tar.gz report.html results.csv walkthrough.mp4 SHA256SUMS

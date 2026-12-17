@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "wasi": {
+      "command": "/bin/sh",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/run-mcp.sh"
+      ],
+      "tools": {
+        "wasi_verify_python": {
+          "eager": true
+        },
+        "wasi_compare_implementations": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

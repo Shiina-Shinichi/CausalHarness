@@ -29,7 +29,11 @@ dev = ["pytest>=8.3,<10", "ruff>=0.11,<1", "pytest-cov>=6,<9"]
 packages = ["src/causalharness"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "configs", "examples", "tests", "scripts", "README.md", "pyproject.toml"]
+include = [
+    "src", "configs", "examples", "tests", "scripts", "reports", "docs", ".agents",
+    "README.md", "README.en.md", "PROJECT_BLUEPRINT.md", "CONTRIBUTING.md",
+    "pyproject.toml", "uv.lock",
+]
 
 [tool.ruff]
 line-length = 100

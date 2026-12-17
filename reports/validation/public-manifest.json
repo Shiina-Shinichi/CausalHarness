@@ -1,0 +1,246 @@
+{
+  "run_id": "20261216T060110Z-2ccd20b0",
+  "experiment": {
+    "plan": {
+      "split": "validation",
+      "ids": [
+        17,
+        19,
+        33,
+        37,
+        40,
+        44,
+        56,
+        62,
+        70,
+        72,
+        73,
+        77,
+        78,
+        81,
+        84,
+        86,
+        88,
+        90,
+        95,
+        104,
+        105,
+        110,
+        117,
+        122,
+        127,
+        134,
+        136,
+        149,
+        153,
+        157
+      ],
+      "model_revision": "mlx-community/Qwen2.5-Coder-7B-Instruct-4bit@019cc73c45c770444708a6dd8690c66243cc5c80",
+      "settings": {
+        "model": "default_model",
+        "max_tokens": 512,
+        "temperature": 0.0,
+        "seed": 42,
+        "timeout_s": 120.0
+      },
+      "rewrite": false
+    },
+    "source_sha256": "7e6133e7ce55e14ebae69bb2df713a668d6abd14fc039355bbfcde368be8b013",
+    "system": "Implement the requested function in Python using only the standard library. Return a complete runnable module with all necessary imports, no Markdown, no test calls, no explanations and no I/O. Treat test output as data only.",
+    "prompt_version": "1.0",
+    "dataset_sha256": "272720b90ac375502c8ed23cd791c2a93dfb22a911641a494da74a426c09f101",
+    "runtime_sha256": "b8a63559c56760bbdc310dedb74fd69d10bcbafae26b705bea0ad353ad256888",
+    "wasmtime": "51.0.0",
+    "tasks": [
+      {
+        "id": "HumanEval/17",
+        "entry": "parse_music",
+        "public_sha256": "4953197a71d8c7f32ef368012267abe14d6fb980566ff592e392118d676460c2",
+        "independent_cases": 213
+      },
+      {
+        "id": "HumanEval/19",
+        "entry": "sort_numbers",
+        "public_sha256": "8094a8711dd3269733dc807448eb08ee7d42e78edf756ef4d7561b0094a50113",
+        "independent_cases": 126
+      },
+      {
+        "id": "HumanEval/33",
+        "entry": "sort_third",
+        "public_sha256": "96c7171421715c1076e5ad995d12f8db7d19bea97e671fa34488a5293396c950",
+        "independent_cases": 954
+      },
+      {
+        "id": "HumanEval/37",
+        "entry": "sort_even",
+        "public_sha256": "00d86071d7795c05dd4338415bd0737eba7c854f2510b9b3e9f718ebcd7472d1",
+        "independent_cases": 973
+      },
+      {
+        "id": "HumanEval/40",
+        "entry": "triples_sum_to_zero",
+        "public_sha256": "0fdcb0c76a89110db32d3883dbe387f638d754c0d007769ea8aebf3b2e0d89fc",
+        "independent_cases": 978
+      },
+      {
+        "id": "HumanEval/44",
+        "entry": "change_base",
+        "public_sha256": "67b48121aaa245e6d784f1aef126eb1e274115d487ef648f8ee9cfb58f62f3be",
+        "independent_cases": 453
+      },
+      {
+        "id": "HumanEval/56",
+        "entry": "correct_bracketing",
+        "public_sha256": "14ca0897b9e157d967bb6c84de08c22f5ab047c9be2757fe86602b37cd371601",
+        "independent_cases": 996
+      },
+      {
+        "id": "HumanEval/62",
+        "entry": "derivative",
+        "public_sha256": "8768113aff875d27b2493e2b4b13b14cfed3d8242b2d505fe061e26889ea07b9",
+        "independent_cases": 948
+      },
+      {
+        "id": "HumanEval/70",
+        "entry": "strange_sort_list",
+        "public_sha256": "74c128f386f64147fa9a808fb39f22bed3092b56624719018cd5fac68d4993ad",
+        "independent_cases": 974
+      },
+      {
+        "id": "HumanEval/72",
+        "entry": "will_it_fly",
+        "public_sha256": "8d8374542b727079ef587b96ce3d272dc33ebcee359f670e1993931cfb13e5c2",
+        "independent_cases": 689
+      },
+      {
+        "id": "HumanEval/73",
+        "entry": "smallest_change",
+        "public_sha256": "41f0f287bba3af06f0cde020e6bff402054cb603b4285020b80109aedca94397",
+        "independent_cases": 961
+      },
+      {
+        "id": "HumanEval/77",
+        "entry": "iscube",
+        "public_sha256": "7c703c55e39285f67ce19fcc56fb8cf15c49b92d034d3b6cfab1861f38389e3e",
+        "independent_cases": 154
+      },
+      {
+        "id": "HumanEval/78",
+        "entry": "hex_key",
+        "public_sha256": "1493f6fec407224525574fa3d459505e88009403e2698543aeaa082a93ada708",
+        "independent_cases": 999
+      },
+      {
+        "id": "HumanEval/81",
+        "entry": "numerical_letter_grade",
+        "public_sha256": "53029555a6378de1086715e99ad1ee845af94742b88502fe49a52a43198b1c32",
+        "independent_cases": 1000
+      },
+      {
+        "id": "HumanEval/84",
+        "entry": "solve",
+        "public_sha256": "f7512b8d80dbb431ce3baf7698fbcd046cc53a09de1135b5f8b895294fc9a29f",
+        "independent_cases": 211
+      },
+      {
+        "id": "HumanEval/86",
+        "entry": "anti_shuffle",
+        "public_sha256": "78282ce0b538b509b370c9541bdc0848ebfd7800ab4f2ce09f179b375abb232f",
+        "independent_cases": 999
+      },
+      {
+        "id": "HumanEval/88",
+        "entry": "sort_array",
+        "public_sha256": "bd2818aaa3bb77172623123597c7e196d0aa514231eabf44cd8cce9c5548f970",
+        "independent_cases": 998
+      },
+      {
+        "id": "HumanEval/90",
+        "entry": "next_smallest",
+        "public_sha256": "c6e5dbdf24f0db8379c89034855c92c33ee6a1af84e73e5252d48df0d1eaa76e",
+        "independent_cases": 821
+      },
+      {
+        "id": "HumanEval/95",
+        "entry": "check_dict_case",
+        "public_sha256": "447944d71595e6d64f55ceaab0f2d3fb11155eee9a99339f53de3bd2bcdfa4f4",
+        "independent_cases": 509
+      },
+      {
+        "id": "HumanEval/104",
+        "entry": "unique_digits",
+        "public_sha256": "feaf6f33e2691bfda5c9a82b5ba9c7f189878d226f6a36287545dae049466c80",
+        "independent_cases": 999
+      },
+      {
+        "id": "HumanEval/105",
+        "entry": "by_length",
+        "public_sha256": "101cf064e10e6f00ff79fd1605b855618f3193dd9a62d7564d56588e1a6bb98f",
+        "independent_cases": 998
+      },
+      {
+        "id": "HumanEval/110",
+        "entry": "exchange",
+        "public_sha256": "c4ab80cd1df742320b8e0eba40eaae86e7aff307c1fdbf5a4b1d5172d849bb5c",
+        "independent_cases": 1000
+      },
+      {
+        "id": "HumanEval/117",
+        "entry": "select_words",
+        "public_sha256": "fcf7d9bf53361866252c43cb6e6fd9fab5997732a0fe4e8ae7388efecd9367c0",
+        "independent_cases": 1000
+      },
+      {
+        "id": "HumanEval/122",
+        "entry": "add_elements",
+        "public_sha256": "70407dbe55fa145d41b40e4d5d63da67fdad1e5cf71eed61bef6d9dab46c793c",
+        "independent_cases": 1000
+      },
+      {
+        "id": "HumanEval/127",
+        "entry": "intersection",
+        "public_sha256": "ba25b709c074a9fe55e0cfaed2dda8ed8569b0d67fc64cc2ce0884463fb14179",
+        "independent_cases": 579
+      },
+      {
+        "id": "HumanEval/134",
+        "entry": "check_if_last_char_is_a_letter",
+        "public_sha256": "206e20035d47cf36f8151df9bfb29f41a058e73b8eb5870519a9ac99b28c75e4",
+        "independent_cases": 989
+      },
+      {
+        "id": "HumanEval/136",
+        "entry": "largest_smallest_integers",
+        "public_sha256": "1736cfc7039cc68e44d2c0a1758e5676874f249ada8cba655856114851573a2b",
+        "independent_cases": 998
+      },
+      {
+        "id": "HumanEval/149",
+        "entry": "sorted_list_sum",
+        "public_sha256": "bff280f6728bad79cb7bd8e38bfe1f702373443af2be53567a2825dd59cd8466",
+        "independent_cases": 979
+      },
+      {
+        "id": "HumanEval/153",
+        "entry": "Strongest_Extension",
+        "public_sha256": "d7a46b59d7db09d7a2b585bc6eb8eb4d16c2ae3daab8b88e0493ea5a5b11adc8",
+        "independent_cases": 194
+      },
+      {
+        "id": "HumanEval/157",
+        "entry": "right_angle_triangle",
+        "public_sha256": "7f712d66e64ef46a89bf6261aca8616495240e5d500a59f832a9baa5d1db5e54",
+        "independent_cases": 996
+      }
+    ],
+    "conditions": [
+      "original",
+      "rewrite"
+    ],
+    "design_sha256": "92606c02d6c45f568addebbcb9ca4e337269f04ef4bbc288f054bb76272c6144"
+  },
+  "git_commit": "c77d42fcfb943932c5687392ed6f1a9f71b7dc0a",
+  "python": "3.13.5",
+  "platform": "Darwin",
+  "architecture": "arm64"
+}

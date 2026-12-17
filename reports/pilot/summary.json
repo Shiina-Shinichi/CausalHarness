@@ -1,0 +1,79 @@
+{
+  "tasks": 30,
+  "complete": true,
+  "incomplete_rows": 0,
+  "recorded_calls": 46,
+  "recorded_tokens": 14752,
+  "revised_tasks": 8,
+  "arms": {
+    "direct": {
+      "passed": 18,
+      "pass_pct": 60.0,
+      "mean_calls": 1,
+      "mean_tokens": 307.7,
+      "median_ms": 4758.5,
+      "p95_ms": 8383,
+      "public_only": [
+        "HumanEval/65",
+        "HumanEval/76",
+        "HumanEval/124"
+      ],
+      "transitions": {
+        "fail_to_pass": 0,
+        "pass_to_fail": 0,
+        "pass_to_pass": 0,
+        "fail_to_fail": 0
+      }
+    },
+    "retry": {
+      "passed": 18,
+      "pass_pct": 60.0,
+      "mean_calls": 1.267,
+      "mean_tokens": 395.8,
+      "median_ms": 5628.5,
+      "p95_ms": 10318,
+      "public_only": [
+        "HumanEval/65",
+        "HumanEval/76",
+        "HumanEval/124"
+      ],
+      "transitions": {
+        "fail_to_pass": 0,
+        "pass_to_fail": 0,
+        "pass_to_pass": 0,
+        "fail_to_fail": 8
+      }
+    },
+    "repair": {
+      "passed": 18,
+      "pass_pct": 60.0,
+      "mean_calls": 1.267,
+      "mean_tokens": 403.63,
+      "median_ms": 5628.5,
+      "p95_ms": 10390,
+      "public_only": [
+        "HumanEval/65",
+        "HumanEval/76",
+        "HumanEval/124"
+      ],
+      "transitions": {
+        "fail_to_pass": 0,
+        "pass_to_fail": 0,
+        "pass_to_pass": 0,
+        "fail_to_fail": 8
+      }
+    }
+  },
+  "repair_vs_retry": {
+    "wins": [],
+    "losses": [],
+    "ties": 30,
+    "delta_pp": 0.0
+  },
+  "repair_vs_direct": {
+    "wins": [],
+    "losses": [],
+    "ties": 30,
+    "delta_pp": 0.0
+  }
+}

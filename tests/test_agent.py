@@ -119,3 +119,16 @@ def test_extract_does_not_execute_module():
     assert extract("```python\n" + source + "```", TASK.entry_point) == source
     for bad in ("def bad(", "no def", DRAFT * 2, "x" * 40000):
         assert extract(bad, TASK.entry_point) is None
+
+
+def test_rewrite_never_changes_the_draft_or_leaks_details_to_retry():
+    from causalharness.agent import REWRITE_INSTRUCTION, make_prompt
+
+    stub = Stub()
+    agent = Agent(stub, stub, rewrite=True)
+    draft = agent.attempt(TASK)
+    assert draft.prompt == make_prompt(TASK)
+    for strategy in (Strategy.RETRY, Strategy.REPAIR):
+        revision = agent.submit(TASK, strategy, draft).revision
+        assert revision.prompt == make_prompt(TASK, strategy, draft) + "\n\n" + REWRITE_INSTRUCTION
+        assert ("PUBLIC-CASE-DETAIL" in revision.prompt) == (strategy == Strategy.REPAIR)

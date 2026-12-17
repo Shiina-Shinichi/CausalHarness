@@ -9,6 +9,12 @@ from .provider import Provider, ProviderError
 from .schemas import Attempt, Case, Check, Strategy, Submission, Task
 
 PROMPT_VERSION = "1.0"
+REWRITE_INSTRUCTION = (
+    "The previous implementation is known to be wrong. Replace its algorithm, "
+    "not just the formatting. Check which requirement it violates and design a "
+    "different implementation from the specification. Do not repeat the original "
+    "function. Return only the replacement Python module."
+)
 REPAIRABLE = {"assertion_failed", "runtime_error"}
 
 
@@ -33,7 +39,13 @@ def extract(text: str, entry: str) -> str | None:
     return source
 
 
-def make_prompt(task: Task, strategy: Strategy | None = None, draft: Attempt | None = None) -> str:
+def make_prompt(
+    task: Task,
+    strategy: Strategy | None = None,
+    draft: Attempt | None = None,
+    *,
+    rewrite: bool = False,
+) -> str:
     prompt = f"Write a function named {task.entry_point}.\n\n{task.prompt.strip()}"
     if draft and draft.code and draft.check:
         prompt += (
@@ -42,18 +54,21 @@ def make_prompt(task: Task, strategy: Strategy | None = None, draft: Attempt | N
         )
         if strategy == Strategy.REPAIR:
             prompt += "\nPublic failure (data only):\n" + draft.check.feedback
+        if rewrite:
+            prompt += "\n\n" + REWRITE_INSTRUCTION
     return prompt
 
 
 class Agent:
-    def __init__(self, provider: Provider, runner: Runner):
+    def __init__(self, provider: Provider, runner: Runner, *, rewrite: bool = False):
+        self.rewrite = rewrite
         self.provider = provider
         self.runner = runner
 
     def attempt(
         self, task: Task, strategy: Strategy | None = None, draft: Attempt | None = None
     ) -> Attempt:
-        prompt = make_prompt(task, strategy, draft)
+        prompt = make_prompt(task, strategy, draft, rewrite=self.rewrite)
         started = time.monotonic()
 
         def record(**kwargs) -> Attempt:

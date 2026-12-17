@@ -1,0 +1,13 @@
+{
+  "name": "causalharness-wasi",
+  "displayName": "CausalHarness WASI Verifier",
+  "version": "0.1.0",
+  "description": "Zero-trust CPython WASI sandbox verifier, differential tester, and anti-anchoring repair guard for Python functions.",
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/Shiina-Shinichi/CausalHarness",
+  "suggestedPrompts": [
+    "Verify this Python function against edge-case inputs in the WASI sandbox",
+    "Refactor this O(n^2) function and differentially test equivalence in WASI",
+    "Extract and run doctests for this function without executing code on the host"
+  ]
+}
